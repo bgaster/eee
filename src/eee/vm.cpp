@@ -20,6 +20,8 @@ extern "C" {
 }
 #include "vm.h"
 
+#include "resource/lib_lua.h"
+
 lua_State *L = NULL;
 
 #define PRINT_TYPES 0
@@ -334,6 +336,98 @@ void vm_init(bool run_script) {
   luaL_setfuncs(L, get_device_lib(), 0);
   lua_pop(L, 1);
 
+  bool write_lib = false;
+
+   // test if lib.lua present, write it if not
+  lfs_file_t f;
+  if (fs_file_open(&f, "lib.lua", LFS_O_RDONLY) != 0) {
+    serial("-- lib.lua not found\r\n");
+    write_lib = true;
+  } else {
+    char buf[24];
+    fs_file_read(&f, buf, 24);
+    fs_file_close(&f);
+    if(strstr(buf,EEE_VERSION)==NULL) {
+      serial("-- lib.lua wrong version\r\n");
+      write_lib=true;
+    }
+  }
+
+  if (write_lib) {
+    serial("-- init: writing lib.lua\r\n");
+    // const unsigned int sz = (unsigned int)strlen(lua_init_code());
+    const unsigned int sz = (unsigned int)strlen((const char *)lib_lua_data);
+    char *buf = (char*)malloc(sz + 1);
+    // strcpy(buf,lua_init_code());
+    strcpy(buf, (const char *)lib_lua_data);
+    buf[sz] = 0;
+    lfs_file_t file;
+    if (fs_file_open(&file, "lib.lua", LFS_O_CREAT | LFS_O_WRONLY) == 0) {
+      fs_file_write(&file, buf, sz);
+      fs_file_close(&file);
+    } else {
+      serial("-- init: writing lib.lua failed!!\r\n");
+    }
+    free(buf);
+  }
+
+
+  if (run_script) {
+    // run lib.lua
+    if (fs_file_open(&f, "lib.lua", LFS_O_RDONLY) == 0) {
+      const unsigned int sz = (unsigned int)fs_file_size(&f);
+      char *buf = (char*)malloc(sz + 1);
+      buf[sz] = '\0';
+      fs_file_read(&f, buf, sz);
+      fs_file_close(&f);
+      serial("-- init: running lib\r\n");
+      int res = luaL_dostring(L, buf);
+      free(buf);
+      if (res != LUA_OK) {
+        const char *err = lua_tostring(L, -1);
+        serial("-- init: lib errors!\r\n%s\r\n", (const uint8_t *)err);
+      }
+    } else {
+      serial("-- init: lib fail!\r\n");
+    }
+
+    lua_gc(L, LUA_GCCOLLECT);
+
+   // run init.lua if present
+    const char *path = "init.lua";
+    const int flags = LFS_O_RDONLY;
+    lfs_file_t file;
+    if (fs_file_open(&file, path, flags) == 0) {
+      const unsigned int sz = (unsigned int)fs_file_size(&file);
+      char *buf = (char*)malloc(sz + 1);
+      buf[sz] = '\0';
+      fs_file_read(&file, buf, sz);
+      fs_file_close(&file);
+      serial("-- init: running script\r\n");
+      int res = luaL_dostring(L, buf);
+      free(buf);
+      if (res != LUA_OK) {
+        serial("-- init: error running script\r\n");
+        // TODO: handle errors better/differently?
+        const char *err = lua_tostring(L, -1);
+        serial("%s\r\n", (const uint8_t *)err);
+      }
+    } else {
+      serial("-- init: no script\r\n");
+    }
+  } else {
+    serial("-- init: skip script\r\n");
+  }
+
+
+  // char buf[] = "function tick()\n  blink_led()\nend";
+  // int res = luaL_dostring(L, buf);
+  // if (res != LUA_OK) {
+  //   serial("-- init: error running script\r\n");
+  //   // TODO: handle errors better/differently?
+  //   const char *err = lua_tostring(L, -1);
+  //   serial("%s\r\n", (const uint8_t *)err);
+  // }
 }
 
 void vm_deinit() {
@@ -392,4 +486,15 @@ void vm_handle_midi(uint8_t data1, uint8_t data2, uint8_t data3) {
   lua_pushinteger(L, data2);
   lua_pushinteger(L, data3);
   l_report(L, docall(L, 3, 0));
+}
+
+void vm_handle_tick() {
+  if (L == NULL)
+    return;
+  lua_getglobal(L, "tick");
+  if (lua_isnil(L, -1)) {
+    lua_pop(L, 1);
+    return;
+  }
+  l_report(L, docall(L, 0, 0));
 }

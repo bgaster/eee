@@ -16,6 +16,23 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 pico_sdk_init()
 
+#------------------------------------------------------------------------
+#--- embedded lua to c include
+
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+
+add_custom_command(
+        OUTPUT
+            ${CMAKE_SOURCE_DIR}/src/eee/resource/lib_lua.h
+            ${CMAKE_SOURCE_DIR}/src/eee/resource/lib_lua.cpp
+        COMMAND
+            ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/embed.py ${CMAKE_SOURCE_DIR}/src/eee/lua/lib.lua ${CMAKE_SOURCE_DIR}/src/eee/resource
+        DEPENDS
+            ${CMAKE_SOURCE_DIR}/src/eee/lua/lib.lua
+)
+
+add_custom_target(embedded_resources DEPENDS ${CMAKE_SOURCE_DIR}/src/eee/lua/lib.lua)
+
 add_executable(controller
   src/controller.cpp
 
@@ -29,6 +46,7 @@ add_executable(controller
 
   src/flash.c
   src/usb/usb_descriptors.cpp
+  src/eee/resource/lib_lua.cpp
 )
 
 # Build defines

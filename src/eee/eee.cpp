@@ -32,10 +32,11 @@ void eee_loop(bool run_script) {
     serial_task();
     device_task();
 
-    GPIO_PUT(LED_PIN, true);  // light LED2  when in eee mode
-    sleep_ms(250);
-    GPIO_PUT(LED_PIN, false);  // light LED2  when in eee mode
-    sleep_ms(250);
+    vm_handle_tick();
+    // GPIO_PUT(LED_PIN, true);  // light LED2  when in eee mode
+    // sleep_ms(250);
+    // GPIO_PUT(LED_PIN, false);  // light LED2  when in eee mode
+    // sleep_ms(250);
     // serial("%s[%d]", "hello from board\n", count);
 
     if (reset) {

@@ -5,6 +5,7 @@
 extern "C" {
 #include "lua.h"
 #include "lauxlib.h"
+#include "serial.h"
 }
 
 #include "config.h"
