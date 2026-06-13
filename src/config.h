@@ -6,6 +6,8 @@
 #include "pico/cyw43_arch.h"
 #endif
 
+#define DEVICE_VERSION "v100000"
+
 #define TEST 0 // SET TO 1 for testing
 
 #undef I2C_SDA

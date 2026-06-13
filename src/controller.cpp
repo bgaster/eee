@@ -1,6 +1,7 @@
 #include "pico/stdlib.h"
 #include "pico/multicore.h"
 #include "config.h"
+#include "device.h"
 // #include "bsp/board.h"
 #include "tusb.h"
 #include "eee.h"
@@ -45,6 +46,8 @@ int main() {
 
   bool run_script = true;
 
+  device_init();
+
   g_controller_mode = mode;
 
   tud_init(BOARD_TUD_RHPORT);
@@ -62,7 +65,7 @@ int main() {
   multicore_launch_core1(core1_entry);
   multicore_fifo_pop_blocking(); // wait until core 1 handler is ready
 
-  // mode == 0, then eee Lua script mode 
+  // mode == 0, then eee Lua script mode
   if (mode == 0) {
     eee_loop(run_script);
   }

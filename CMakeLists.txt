@@ -19,8 +19,13 @@ pico_sdk_init()
 add_executable(controller
   src/controller.cpp
 
-  src/device_lua.c
+  src/device_lua.cpp
+  src/device.cpp
   src/eee/eee.cpp
+  src/eee/repl.cpp
+  src/eee/vm.cpp
+  src/eee/fs.c
+  src/eee/serial.c
 
   src/flash.c
   src/usb/usb_descriptors.cpp

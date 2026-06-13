@@ -1,3 +1,5 @@
+#pragma once
+
 #define EEE_VERSION "v1.0.0"
 
 #include "pico/stdlib.h"
