@@ -22,8 +22,15 @@ static int l_blink_led(lua_State *l) {
     return 0;
 }
 
+static int l_set_led(lua_State *l) {
+    int v = (int)lua_tointeger(l, 1);
+    GPIO_PUT(LED_PIN, v);  // light LED2  when in eee mode
+    return 0;
+}
+
 static const luaL_Reg device_lib[] = {
     {"blink_led",  l_blink_led},
+    {"set_led",  l_set_led},
     {NULL, NULL}
 };
 

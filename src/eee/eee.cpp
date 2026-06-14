@@ -1,6 +1,7 @@
 #include "eee.h"
 #include "repl.h"
 #include "vm.h"
+#include "midi.h"
 #include <device.h>
 #include "pico/stdlib.h"
 #include "config.h"
@@ -25,19 +26,16 @@ void eee_loop(bool run_script) {
   vm_init(run_script);
 
   serial_set_rx_callback(repl_handle_bytes);
+  midi_set_rx_callback(vm_handle_midi);
 
   while (1) {
     tud_task();
 
+    midi_task();
     serial_task();
     device_task();
 
     vm_handle_tick();
-    // GPIO_PUT(LED_PIN, true);  // light LED2  when in eee mode
-    // sleep_ms(250);
-    // GPIO_PUT(LED_PIN, false);  // light LED2  when in eee mode
-    // sleep_ms(250);
-    // serial("%s[%d]", "hello from board\n", count);
 
     if (reset) {
       reset = false;

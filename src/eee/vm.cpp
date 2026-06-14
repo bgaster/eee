@@ -19,6 +19,8 @@ extern "C" {
 #include "serial.h"
 }
 #include "vm.h"
+#include "midi.h"
+#include "help.h"
 
 #include "resource/lib_lua.h"
 
@@ -135,6 +137,13 @@ int docall(lua_State *L, int narg, int nres) {
 
 //------------------------------------------------------------------------
 
+static int l_help(lua_State *l) {
+  (void)l;
+  serial(device_help_txt());
+  serial(help_txt);
+  return 0;
+}
+
 static int l_dostring(lua_State *l) {
   const char *str = lua_tostring(l, 1);
   int res = luaL_dostring(L, str);
@@ -142,6 +151,16 @@ static int l_dostring(lua_State *l) {
     const char *err = lua_tostring(L, -1);
     serial("%s", (const uint8_t *)err);
   }
+  return 0;
+}
+
+static int l_midi_tx(lua_State *l) {
+  // TODO: check if arg1 is table, unpack if so
+  // default vals for all here so we don't need to do it in lua
+  uint8_t data1 = (uint8_t)lua_tointeger(l, 1);
+  uint8_t data2 = (uint8_t)lua_tointeger(l, 2);
+  uint8_t data3 = (uint8_t)lua_tointeger(l, 3);
+  midi_tx(data1, data2, data3);
   return 0;
 }
 
@@ -280,10 +299,10 @@ int l_fs_reformat(lua_State *l) {
 //-------------------------------------------------------------------------
 //
 
-static const struct luaL_Reg main_lib[] = {//{"help", l_help},
+static const struct luaL_Reg main_lib[] = {{"help", l_help},
                                            {"print", l_my_print},
                                            {"dostring", l_dostring},
-                                           //{"midi_tx", l_midi_tx},
+                                           {"midi_tx", l_midi_tx},
                                            {"get_time", l_get_time},
                                            {"device_id", l_device_id},
                                            {"device_version", l_device_version},
@@ -318,7 +337,6 @@ void *my_alloc(void *ud, void *ptr, size_t osize, size_t nsize) {
 }
 
 void vm_init(bool run_script) {
- // L = luaL_newstate();
   L = lua_newstate(my_alloc, NULL, luaL_makeseed(NULL));
   if (L == NULL) {
     serial("vm_init fail!\r\n");
@@ -330,7 +348,7 @@ void vm_init(bool run_script) {
   luaopen_string(L);
   luaopen_math(L);
   // luaL_openlibs(L);
-  //
+ 
   lua_getglobal(L, "_G");
   luaL_setfuncs(L, main_lib, 0);
   luaL_setfuncs(L, get_device_lib(), 0);
@@ -352,6 +370,7 @@ void vm_init(bool run_script) {
       write_lib=true;
     }
   }
+  write_lib = true;
 
   if (write_lib) {
     serial("-- init: writing lib.lua\r\n");
@@ -393,7 +412,7 @@ void vm_init(bool run_script) {
 
     lua_gc(L, LUA_GCCOLLECT);
 
-   // run init.lua if present
+    // run init.lua if present
     const char *path = "init.lua";
     const int flags = LFS_O_RDONLY;
     lfs_file_t file;
@@ -418,16 +437,6 @@ void vm_init(bool run_script) {
   } else {
     serial("-- init: skip script\r\n");
   }
-
-
-  // char buf[] = "function tick()\n  blink_led()\nend";
-  // int res = luaL_dostring(L, buf);
-  // if (res != LUA_OK) {
-  //   serial("-- init: error running script\r\n");
-  //   // TODO: handle errors better/differently?
-  //   const char *err = lua_tostring(L, -1);
-  //   serial("%s\r\n", (const uint8_t *)err);
-  // }
 }
 
 void vm_deinit() {

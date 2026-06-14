@@ -1,0 +1,3 @@
+[submodule "web-eee"]
+	path = web-eee
+	url = git@github.com:bgaster/web-eee.git

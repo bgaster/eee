@@ -41,6 +41,7 @@ add_executable(controller
   src/eee/eee.cpp
   src/eee/repl.cpp
   src/eee/vm.cpp
+  src/eee/midi.cpp
   src/eee/fs.c
   src/eee/serial.c
 
