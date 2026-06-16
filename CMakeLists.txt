@@ -93,6 +93,7 @@ target_link_libraries(controller PUBLIC
   pico_multicore
   pico_printf
   pico_stdlib
+  hardware_i2c
   tinyusb_board
   tinyusb_device
 )

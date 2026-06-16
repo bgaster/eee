@@ -15,6 +15,9 @@ extern "C" {
 
 static bool reset = false;
 
+extern bool read_neoslider_pot(uint16_t *out_value);
+extern volatile bool slider_changed;
+
 void eee_loop(bool run_script) {
   // must come after flash_init()
   fs_init();
@@ -34,6 +37,15 @@ void eee_loop(bool run_script) {
     midi_task();
     serial_task();
     device_task();
+
+    // if (slider_changed) {
+    //   slider_changed = false;
+    //   uint16_t raw_pot_value = 0;
+    //   if (read_neoslider_pot(&raw_pot_value)) {
+    //       float percentage = (raw_pot_value / 1023.0f) * 100.0f;
+    //       serial("Value: %4d | Level: %5.1f%%\n", raw_pot_value, percentage);
+    //   }
+    // }
 
     vm_handle_tick();
 
