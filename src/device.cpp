@@ -1,5 +1,3 @@
-#include "config.h"
-#include "device.h"
 #include "tusb.h"
 extern "C" {
 #include "serial.h"
@@ -7,12 +5,13 @@ extern "C" {
 
 #include "hardware/i2c.h"
 
+#include "config.h"
+#include "device.h"
+#include "neoX/neoX.h"
 
 #define QWIIC_I2C i2c0
 #define QWIIC_SDA 4
 #define QWIIC_SCL 5
-#define I2C_FREQ_HZ     400000
-
 
 extern uint8_t mode;
 
@@ -23,7 +22,14 @@ extern const struct luaL_Reg *get_device_lib(void);
 // ---------------------------------------------------------------------------
 
 static const char *device_help_str =
-    "eee\n"
+    "-- --- .-. .--. ....\n"
+    "  encoder_init(addr)\n"
+    "  encoder_colour(addr, r, g, b)\n"
+    "  encoder_read(addr)\n"
+    "  encoder_pressed(addr)\n"
+    "  version()\n"
+    "  scanner()\n"
+    "  sleep_ms(ms)\n"
     "  set_led(onoff)\n";
 
 const char *device_help_txt() { return device_help_str; }
@@ -35,10 +41,10 @@ const char *device_version()  { return DEVICE_VERSION; }
 
 void device_init() {
   // Initialize I2C hardware peripheral at 100 kHz
-    i2c_init(QWIIC_I2C, I2C_FREQ_HZ);
+    i2c_init(I2C_PORT, I2C_FREQ_HZ);
 
-    gpio_set_function(QWIIC_SDA, GPIO_FUNC_I2C);
-    gpio_set_function(QWIIC_SCL, GPIO_FUNC_I2C);
+    gpio_set_function(I2C_SDA_PIN, GPIO_FUNC_I2C);
+    gpio_set_function(I2C_SCL_PIN, GPIO_FUNC_I2C);
 
     gpio_pull_up(QWIIC_SDA);
     gpio_pull_up(QWIIC_SCL);

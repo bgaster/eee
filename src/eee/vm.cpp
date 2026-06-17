@@ -370,7 +370,7 @@ void vm_init(bool run_script) {
       write_lib=true;
     }
   }
-  write_lib = true;
+  // write_lib = true;
 
   if (write_lib) {
     serial("-- init: writing lib.lua\r\n");

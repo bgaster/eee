@@ -38,6 +38,7 @@ add_executable(controller
 
   src/device_lua.cpp
   src/device.cpp
+  src/neoX/neoX.cpp
   src/eee/eee.cpp
   src/eee/repl.cpp
   src/eee/vm.cpp
