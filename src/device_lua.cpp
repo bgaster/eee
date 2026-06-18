@@ -70,7 +70,9 @@ static int l_set_led(lua_State *l) {
 
 static int l_encoder_init(lua_State *l) {
   uint8_t addr = (uint8_t)lua_tointeger(l, 1);
-  neobutton_init(addr);
+  encoder_button_init(addr);
+  neopixel_init(addr, ENC_NEOPIXEL_PIN, 1);
+  neopixel_fill(addr, 1, 0, 0, 0);
 
   return 0;
 }
@@ -80,7 +82,9 @@ static int l_encoder_colour(lua_State *l) {
   uint8_t r = (uint8_t)lua_tointeger(l, 2);
   uint8_t g = (uint8_t)lua_tointeger(l, 3);
   uint8_t b = (uint8_t)lua_tointeger(l, 4);
-  neopixel_set_color(addr, r, g, b);
+  neopixel_set_pixel(addr, 0, r, g, b);
+  neopixel_show(addr);
+  // neopixel_set_color(addr, r, g, b);
   // sleep_ms(50);
 
   return 0;
@@ -101,11 +105,12 @@ static int l_encoder_button_pressed(lua_State *l) {
 }
 
 static int l_version(lua_State *l) {
+  uint8_t addr = (uint8_t)lua_tointeger(l, 1);
 // --- STEP 1: READ HARDWARE ID WITH PICO-SDK RELAXATION ---
     uint8_t id_req[2] = { 0x00, 0x01 };
 
     // Send the write command and FORCE a stop bit down the wire (nostop = false)
-    i2c_write_blocking(I2C_PORT, SEESAW_ADDR, id_req, 2, false);
+    i2c_write_blocking(I2C_PORT, addr, id_req, 2, false);
 
     // CRITICAL: Give the internal ATtiny software state machine time to clear its interrupt
     // and copy the internal Hardware ID variable into its I2C hardware buffer.
@@ -113,18 +118,18 @@ static int l_version(lua_State *l) {
 
     uint8_t hardware_id = 0;
     // Perform a completely fresh read transaction
-    i2c_read_blocking(I2C_PORT, SEESAW_ADDR, &hardware_id, 1, false);
+    i2c_read_blocking(I2C_PORT, addr, &hardware_id, 1, false);
 
 
     // --- STEP 2: READ FIRMWARE VERSION WITH PICO-SDK RELAXATION ---
     uint8_t version_req[2] = { 0x00, 0x02 };
-    i2c_write_blocking(I2C_PORT, SEESAW_ADDR, version_req, 2, false);
+    i2c_write_blocking(I2C_PORT, addr, version_req, 2, false);
 
     // Give it another 2ms relaxation window
     sleep_ms(2);
 
     uint8_t version_buf[4] = {0};
-    i2c_read_blocking(I2C_PORT, SEESAW_ADDR, version_buf, 4, false);
+    i2c_read_blocking(I2C_PORT, addr, version_buf, 4, false);
 
     uint32_t version = ((uint32_t)version_buf[0] << 24) |
                        ((uint32_t)version_buf[1] << 16) |
@@ -192,8 +197,8 @@ static const luaL_Reg device_lib[] = {
     {"encoder_colour",  l_encoder_colour},
     {"encoder_read",  l_encoder_read},
     {"encoder_pressed",  l_encoder_button_pressed},
-    {"version",  l_version},
-    {"scanner",  l_scanner},
+    {"i2c_version",  l_version},
+    {"i2c_scanner",  l_scanner},
     {"sleep_ms",  l_sleep_ms},
     {NULL, NULL}
 };

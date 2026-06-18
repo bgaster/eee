@@ -27,8 +27,8 @@ static const char *device_help_str =
     "  encoder_colour(addr, r, g, b)\n"
     "  encoder_read(addr)\n"
     "  encoder_pressed(addr)\n"
-    "  version()\n"
-    "  scanner()\n"
+    "  i2c_version(addr)\n"
+    "  i2c_scanner()\n"
     "  sleep_ms(ms)\n"
     "  set_led(onoff)\n";
 

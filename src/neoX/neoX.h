@@ -1,58 +1,68 @@
 #pragma once
 
+
 #include "pico/stdlib.h"
 #include "hardware/i2c.h"
 #include "hardware/gpio.h"
 #include <cstdint>
 
-/* ── I2C bus & pins ──────────────────────────────────────────────────────── */
-#define I2C_PORT        i2c0
-#define I2C_SDA_PIN     4
-#define I2C_SCL_PIN     5
-#define I2C_FREQ_HZ     400000
-
-/* ── seesaw device address ───────────────────────────────────────────────── */
-#define SEESAW_ADDR     0x36
-
+/* ── I2C ─────────────────────────────────────────────────────────────────── */
+#define I2C_PORT     i2c0
+#define I2C_SDA_PIN  4
+#define I2C_SCL_PIN  5
+#define I2C_FREQ_HZ  400000
+ 
+/* ── Device addresses ────────────────────────────────────────────────────── */
+#define ENCODER_ADDR   0x36   // rotary encoder breakout
+#define NEOSLIDER_ADDR 0x30   // NeoSlider breakout
+ 
 /* ── seesaw module bases ─────────────────────────────────────────────────── */
-#define SEESAW_STATUS_BASE      0x00
-#define SEESAW_GPIO_BASE        0x01
-#define SEESAW_NEOPIXEL_BASE    0x0E
-#define SEESAW_ENCODER_BASE     0x11
-
-/* ── STATUS function registers ───────────────────────────────────────────── */
-#define SEESAW_STATUS_SWRST     0x7F
-
-/* ── GPIO function registers ─────────────────────────────────────────────── */
-#define SEESAW_GPIO_DIRCLR         0x03   // set pin as INPUT  ← was missing
-#define SEESAW_GPIO_BULK           0x04   // read all GPIO pins
-#define SEESAW_GPIO_BULK_SET       0x05   // drive pins high
-#define SEESAW_GPIO_PULLENSET      0x0B   // enable internal pull-up
-                                          //
-/* ── NeoPixel function registers ─────────────────────────────────────────── */
-#define SEESAW_NEOPIXEL_PIN         0x01
-#define SEESAW_NEOPIXEL_SPEED       0x02
-#define SEESAW_NEOPIXEL_BUF_LENGTH  0x03
-#define SEESAW_NEOPIXEL_BUF         0x04
-#define SEESAW_NEOPIXEL_SHOW        0x05
-
-/* ── ENCODER function registers ──────────────────────────────────────────── */
-#define SEESAW_ENCODER_POSITION     0x30
-#define SEESAW_ENCODER_DELTA        0x40
-
+#define SEESAW_STATUS_BASE    0x00
+#define SEESAW_GPIO_BASE      0x01
+#define SEESAW_ADC_BASE       0x09
+#define SEESAW_NEOPIXEL_BASE  0x0E
+#define SEESAW_ENCODER_BASE   0x11
+ 
+/* ── STATUS ──────────────────────────────────────────────────────────────── */
+#define SEESAW_STATUS_SWRST   0x7F
+ 
+/* ── GPIO ────────────────────────────────────────────────────────────────── */
+#define SEESAW_GPIO_DIRCLR    0x03
+#define SEESAW_GPIO_BULK      0x04
+#define SEESAW_GPIO_BULK_SET  0x05
+#define SEESAW_GPIO_PULLENSET 0x0B
+ 
+/* ── NeoPixel ────────────────────────────────────────────────────────────── */
+#define SEESAW_NP_PIN    0x01
+#define SEESAW_NP_SPEED  0x02
+#define SEESAW_NP_BUFLEN 0x03
+#define SEESAW_NP_BUF    0x04
+#define SEESAW_NP_SHOW   0x05
+ 
+/* ── Encoder ─────────────────────────────────────────────────────────────── */
+#define SEESAW_ENCODER_POS  0x30
+ 
 /* ── Board pin assignments ───────────────────────────────────────────────── */
-/* Button is on seesaw pin 24. Bit 24 in the big-endian 32-bit GPIO mask:
- * (1 << 24) = 0x01000000 → bytes {0x01, 0x00, 0x00, 0x00}             */
-#define BUTTON_SEESAW_PIN   24
-#define BUTTON_BYTE_INDEX 3  // MSB byte (holds bits 31-24)
-#define BUTTON_MASK_B0      0x01   // buf[0] bit 0 in digitalReadBulk()
-#define NEOPIXEL_PIN    6   // seesaw pin where the NeoPixel data line sits
+#define ENC_NEOPIXEL_PIN   6    // encoder breakout: NeoPixel data
+#define ENC_BUTTON_PIN     24   // encoder breakout: push-switch
+#define NS_NEOPIXEL_PIN    14   // NeoSlider: NeoPixel data
+#define NS_ADC_PIN         18   // NeoSlider: potentiometer ADC channel
+ 
+#define NS_NUM_PIXELS      4    // NeoSlider has 4 NeoPixels
+ 
+/* ── Timing ──────────────────────────────────────────────────────────────── */
+#define GPIO_WRITE_DELAY_MS  20   // between INPUT_PULLUP config writes
+ 
+//------------------------------------------------------------------------
 
-void neopixel_init(uint8_t seesaw_addr);
-void neopixel_set_color(uint8_t seesaw_addr, uint8_t r, uint8_t g, uint8_t b);
-int32_t encoder_read_position(uint8_t seesaw_addr);
+
+void neopixel_init(uint8_t addr, uint8_t pin, uint8_t num_pixels);
+void neopixel_set_pixel(uint8_t addr, uint8_t idx, uint8_t r, uint8_t g, uint8_t b);
+void neopixel_show(uint8_t addr);
+void neopixel_fill(uint8_t addr, uint8_t num_pixels, uint8_t r, uint8_t g, uint8_t b);
+void encoder_button_init(uint8_t addr);
+bool encoder_button_pressed(uint8_t addr);
+int32_t encoder_read_position(uint8_t addr);
+uint16_t neoslider_read_pot(uint8_t addr);
+void neoslider_update_vu(uint8_t addr, uint16_t pot);
 void colorwheel(uint8_t pos, uint8_t *r, uint8_t *g, uint8_t *b);
-
-void neopixel_init(uint8_t seesaw_addr);
-void neobutton_init(uint8_t seesaw_addr);
-bool encoder_button_pressed(uint8_t seesaw_addr);
