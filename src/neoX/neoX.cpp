@@ -140,11 +140,17 @@ int32_t encoder_read_position(uint8_t addr) {
  * Requires ≥500 µs turnaround — already handled by seesaw_read().
  * ═══════════════════════════════════════════════════════════════════════════ */
 
+void slider_init(uint8_t addr) {
+  uint8_t adc_enable = 0x01;
+  seesaw_write(addr, SEESAW_ADC_BASE, SEESAW_ADC_STATUS, &adc_enable, 1);
+}
+
 uint16_t neoslider_read_pot(uint8_t addr) {
     uint8_t raw[2];
-    seesaw_read(addr, SEESAW_ADC_BASE, NS_ADC_PIN, raw, 2);
+    seesaw_read(addr, SEESAW_ADC_BASE, NS_ADC_CHANNEL_REG, raw, 2);
     return ((uint16_t)raw[0] << 8) | raw[1];   // big-endian uint16, 0–1023
 }
+
 
 /* ═══════════════════════════════════════════════════════════════════════════
  * NeoSlider — VU-meter display

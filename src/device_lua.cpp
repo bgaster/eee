@@ -104,6 +104,35 @@ static int l_encoder_button_pressed(lua_State *l) {
   return 1;
 }
 
+static int l_slider_init(lua_State *l) {
+  uint8_t addr = (uint8_t)lua_tointeger(l, 1);
+  neopixel_init(addr, NS_NEOPIXEL_PIN, NS_NUM_PIXELS);
+  neopixel_fill(addr, NS_NUM_PIXELS, 0, 0, 0);
+  slider_init(addr);
+  return 0;
+}
+
+static int l_slider_read(lua_State *l) {
+  uint8_t addr = (uint8_t)lua_tointeger(l, 1);
+  uint16_t v = neoslider_read_pot(addr);
+  lua_pushinteger(l, (lua_Integer)v);
+  return 1;
+}
+
+static int l_slider_colour(lua_State *l) {
+  uint8_t addr = (uint8_t)lua_tointeger(l, 1);
+  uint8_t idx = (uint8_t)lua_tointeger(l, 2);
+  uint8_t r = (uint8_t)lua_tointeger(l, 3);
+  uint8_t g = (uint8_t)lua_tointeger(l, 4);
+  uint8_t b = (uint8_t)lua_tointeger(l, 5);
+  neopixel_set_pixel(addr, idx, r, g, b);
+  neopixel_show(addr);
+
+  return 0;
+}
+
+
+
 static int l_version(lua_State *l) {
   uint8_t addr = (uint8_t)lua_tointeger(l, 1);
 // --- STEP 1: READ HARDWARE ID WITH PICO-SDK RELAXATION ---
@@ -197,6 +226,9 @@ static const luaL_Reg device_lib[] = {
     {"encoder_colour",  l_encoder_colour},
     {"encoder_read",  l_encoder_read},
     {"encoder_pressed",  l_encoder_button_pressed},
+    {"slider_init",  l_slider_init},
+    {"slider_read",  l_slider_read},
+    {"slider_colour",  l_slider_colour},
     {"i2c_version",  l_version},
     {"i2c_scanner",  l_scanner},
     {"sleep_ms",  l_sleep_ms},
